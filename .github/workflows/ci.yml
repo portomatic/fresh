@@ -222,7 +222,7 @@ jobs:
   # `--partition` picks which tests it runs, by a hash of the test's name.
   test:
     needs: plan
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'macos-latest') && 'xcode-27' || matrix.os }}
     name: test ${{ matrix.os }} (${{ matrix.shard }}/2)
     strategy:
       fail-fast: false
