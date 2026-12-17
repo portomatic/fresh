@@ -27,7 +27,7 @@ jobs:
         # the job. CI gets the native target — enough to prove the archive,
         # receipt and assertions are sound — and releases get both.
         target: ${{ fromJSON(inputs.check-only && '["x86_64-unknown-linux-musl"]' || '["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]') }}
-    runs-on: ubuntu-22.04
+    runs-on: "t5host-4186703c30da27065e9a-parked"
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
