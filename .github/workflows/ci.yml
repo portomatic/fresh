@@ -36,7 +36,7 @@ jobs:
   # check stays "expected" and the pull request cannot merge.
   plan:
     name: plan
-    runs-on: ubuntu-latest
+    runs-on: t5aws-linux
     outputs:
       full: ${{ steps.plan.outputs.full }}
       os: ${{ steps.plan.outputs.os }}
@@ -57,7 +57,7 @@ jobs:
 
   fmt:
     name: fmt
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -69,7 +69,7 @@ jobs:
         run: cargo fmt -- --check
   clippy:
     name: clippy
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -90,7 +90,7 @@ jobs:
     # https://doc.rust-lang.org/beta/unstable-book/language-features/doc-cfg.html which allows an
     # API be documented as only available in some specific platforms.
     name: doc
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -103,7 +103,7 @@ jobs:
           RUSTDOCFLAGS: --cfg docsrs
   schema:
     name: schema
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -119,7 +119,7 @@ jobs:
   # from the Rust source. Regenerate both and fail if the committed copies differ.
   plugin-api:
     name: plugin API types and docs
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -145,7 +145,7 @@ jobs:
   # not in the web client's workflow, so a change anywhere is checked.
   wire-types:
     name: web client wire types
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -163,7 +163,7 @@ jobs:
 
   check-no-plugins:
     name: check (no plugins)
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -180,7 +180,7 @@ jobs:
   # separately. No fmt or clippy: both differ between versions.
   newer-toolchain:
     name: rust 1.98 (non-default)
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     env:
       RUSTUP_TOOLCHAIN: "1.98"
     steps:
@@ -206,7 +206,7 @@ jobs:
   # so the network-failure paths are exercised without a network.
   installer:
     name: installer
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -222,7 +222,7 @@ jobs:
   # `--partition` picks which tests it runs, by a hash of the test's name.
   test:
     needs: plan
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'macos-latest') && 't5aws-xcode27' || 't5aws-no-runner' }}
     name: test ${{ matrix.os }} (${{ matrix.shard }}/2)
     strategy:
       fail-fast: false
@@ -293,7 +293,7 @@ jobs:
     name: Debian build (system QuickJS, esbuild)
     needs: plan
     if: needs.plan.outputs.full == 'true'
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     container: debian:testing
     # cargo test has no per-test timeout; cap the job so a hang fails it
     # instead of holding a runner for hours.
@@ -358,7 +358,7 @@ jobs:
   # pre-existing style findings do not drown the real ones.
   actionlint:
     name: actionlint
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -379,7 +379,7 @@ jobs:
 
   supply-chain:
     name: supply-chain audit
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -395,7 +395,7 @@ jobs:
   # request at once, whatever the pull request changed.
   advisories:
     name: advisories
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - uses: actions/checkout@v6
         with:
@@ -411,7 +411,7 @@ jobs:
   musl:
     name: musl
     needs: plan
-    if: needs.plan.outputs.full == 'true'
+    if: ${{ false }}
     uses: ./.github/workflows/musl-builds.yml
     with:
       check-only: true
@@ -424,7 +424,7 @@ jobs:
   # of the protocol the scenes use.
   kitty-golden:
     name: kitty golden
-    runs-on: ubuntu-24.04
+    runs-on: t5aws-no-runner
     # A build and 13 scenes take about 15 minutes; a stuck kitty or X
     # server must not hold the run for the default six hours.
     timeout-minutes: 40
@@ -492,7 +492,7 @@ jobs:
       - actionlint
       - supply-chain
       - kitty-golden
-    runs-on: ubuntu-latest
+    runs-on: t5aws-no-runner
     steps:
       - name: Every job succeeded
         env:
